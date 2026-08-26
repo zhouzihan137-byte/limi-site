@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品详情 - Limi刻玉</title>
+  <meta name="description" content="Limi刻玉商品详情页，查看产品高清细节图与完整规格参数">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://limifashion.com/product-detail.html">
+  <meta property="og:type" content="product">
+  <meta property="og:site_name" content="Limi刻玉 - Professional Fashion Export">
+  <meta property="og:locale" content="zh_CN">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.cn">
+  <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin>
+  <link href="https://fonts.googleapis.cn/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    /* ===== 商品详情页专用样式 ===== */
+    .product-detail-section { padding: 120px 0 80px; background: var(--bg-subtle); min-height: 100vh; }
+
+    /* 面包屑 */
+    .breadcrumb { display: flex; align-items: center; gap: 8px; margin-bottom: 32px; font-size: 13px; color: var(--text-muted); }
+    .breadcrumb a { color: var(--text-light); text-decoration: none; transition: color 0.3s; }
+    .breadcrumb a:hover { color: var(--gold); }
+    .breadcrumb .sep { color: var(--text-dim); }
+    .breadcrumb .current { color: var(--gold); }
+
+    /* 返回按钮 */
+    .back-btn { display: inline-flex; align-items: center; gap: 8px; color: var(--text-light); text-decoration: none; font-size: 14px; margin-bottom: 24px; transition: color 0.3s; }
+    .back-btn:hover { color: var(--gold); }
+    .back-btn i { font-size: 12px; }
+
+    /* 详情页主布局 */
+    .detail-layout { display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: start; }
+
+    /* 图片列表区域 */
+    .detail-images { display: flex; flex-direction: column; gap: 16px; }
+    .detail-images .main-image { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; background: var(--bg-card); }
+    .detail-images .main-image img { width: 100%; display: block; cursor: zoom-in; transition: transform 0.4s var(--ease); }
+    .detail-images .main-image img:hover { transform: scale(1.02); }
+    .detail-images .thumb-strip { display: flex; gap: 12px; flex-wrap: wrap; }
+    .detail-images .thumb-strip img { width: 80px; height: 80px; object-fit: cover; border-radius: var(--radius); border: 2px solid transparent; cursor: pointer; transition: all 0.3s; opacity: 0.7; }
+    .detail-images .thumb-strip img:hover, .detail-images .thumb-strip img.active { border-color: var(--gold); opacity: 1; }
+
+    /* 大图列表纵向滚动 */
+    .detail-image-list { display: flex; flex-direction: column; gap: 20px; }
+    .detail-image-list .detail-img-item { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; background: var(--bg-card); }
+    .detail-image-list .detail-img-item img { width: 100%; display: block; }
+
+    /* 信息面板 */
+    .detail-info { position: sticky; top: 100px; }
+    .detail-info .sku-tag { display: inline-block; font-size: 12px; color: var(--gold); border: 1px solid var(--gold); padding: 4px 12px; border-radius: 2px; margin-bottom: 16px; letter-spacing: 1px; }
+    .detail-info h1 { font-family: 'Playfair Display', 'Noto Serif SC', serif; font-size: 28px; color: var(--text-white); margin-bottom: 12px; line-height: 1.3; }
+    .detail-info .detail-desc { color: var(--text-light); font-size: 14px; line-height: 1.8; margin-bottom: 28px; }
+
+    /* 规格参数 */
+    .specs-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 28px; }
+    .specs-panel h3 { font-size: 14px; font-weight: 600; color: var(--gold); margin-bottom: 16px; letter-spacing: 1px; text-transform: uppercase; }
+    .spec-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-row .spec-label { color: var(--text-muted); }
+    .spec-row .spec-value { color: var(--text-light); font-weight: 500; }
+
+    /* 操作按钮 */
+    .detail-actions { display: flex; flex-direction: column; gap: 12px; }
+    .detail-actions .btn { width: 100%; text-align: center; }
+    .detail-actions .contact-hint { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+    .detail-actions .contact-hint i { color: var(--gold); margin-right: 4px; }
+
+    /* 图片灯箱 */
+    .lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(10,10,10,0.95); display: none; align-items: center; justify-content: center; padding: 40px; }
+    .lightbox.active { display: flex; }
+    .lightbox img { max-width: 90%; max-height: 90%; object-fit: contain; border-radius: var(--radius); }
+    .lightbox .lightbox-close { position: absolute; top: 24px; right: 24px; width: 48px; height: 48px; border: 1px solid var(--border-hover); background: rgba(20,20,20,0.8); color: var(--gold); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; border-radius: 50%; }
+    .lightbox .lightbox-close:hover { background: var(--gold); color: var(--bg-deep); }
+
+    /* 响应式 */
+    @media (max-width: 992px) {
+      .detail-layout { grid-template-columns: 1fr; }
+      .detail-info { position: static; }
+      .detail-images .thumb-strip img { width: 64px; height: 64px; }
+    }
+    @media (max-width: 480px) {
+      .product-detail-section { padding: 100px 0 60px; }
+      .detail-info h1 { font-size: 22px; }
+      .specs-panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 导航栏 -->
+  <header class="header">
+    <div class="container">
+      <div class="logo">
+        <h1>LIMI</h1>
+        <p>PROFESSIONAL EXPORT</p>
+      </div>
+      <button class="nav-toggle" aria-label="菜单"><i class="fas fa-bars"></i></button>
+      <nav class="navbar">
+        <ul>
+          <li><a href="index.html">首页</a></li>
+          <li><a href="products.html" class="active">产品中心</a></li>
+          <li><a href="about.html">关于我们</a></li>
+          <li><a href="services.html">服务优势</a></li>
+          <li><a href="index.html#contact">联系我们</a></li>
+        </ul>
+      </nav>
+      <div class="header-contact">
+        <i class="fas fa-phone"></i>
+        <span>+86 13725241914</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 商品详情 -->
+  <section class="product-detail-section">
+    <div class="container">
+      <!-- 返回按钮 -->
+      <a href="products.html" class="back-btn"><i class="fas fa-arrow-left"></i> 返回产品列表</a>
+
+      <!-- 面包屑 -->
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="products.html">产品中心</a>
+        <span class="sep">/</span>
+        <span class="current" id="breadcrumb-name">商品详情</span>
+      </nav>
+
+      <div class="detail-layout">
+        <!-- 左侧：图片列表 -->
+        <div class="detail-images" id="detail-images">
+          <!-- 由JS动态填充 -->
+        </div>
+
+        <!-- 右侧：商品信息 -->
+        <div class="detail-info" id="detail-info">
+          <!-- 由JS动态填充 -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 图片灯箱 -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close"><i class="fas fa-times"></i></button>
+    <img src="" alt="" id="lightbox-img">
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>LIMI</h3>
+          <p>专注外贸服装出口20年，为全球客户提供高品质产品和专业服务。</p>
+        </div>
+        <div class="footer-section">
+          <h3>联系方式</h3>
+          <p><i class="fas fa-phone"></i> +86 13725241914</p>
+          <p><i class="fas fa-envelope"></i> contact@limikeyu.com</p>
+        </div>
+        <div class="footer-section">
+          <h3>快速链接</h3>
+          <ul>
+            <li><a href="index.html">首页</a></li>
+            <li><a href="products.html">产品中心</a></li>
+            <li><a href="about.html">关于我们</a></li>
+            <li><a href="services.html">服务优势</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 Limi刻玉. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/scripts/main.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    // ===== 商品数据 =====
+    var PRODUCTS = {
+      'T恤-3847': {
+        name: 'T恤-3847',
+        category: 'T恤',
+        desc: '高品质纯棉面料，舒适透气，多色可选。经典圆领设计，适合日常穿着与商务休闲场景。',
+        specs: { '面料': '100% 精梳棉', '克重': '200g/m²', '尺码': 'S / M / L / XL / XXL', '颜色': '白 / 黑 / 灰 / 藏青', '工艺': '无缝筒织', '产地': '中国广东', '起订量': '500件起' }
+      },
+      '防晒服-2915': {
+        name: '防晒服-2915',
+        category: '防晒服',
+        desc: 'UPF200+原纱冰丝面料，360°全方位防晒。轻薄透气，速干排汗，户外出行必备。',
+        specs: { '面料': '原纱冰丝', 'UPF指数': '200+', '尺码': 'S / M / L / XL / XXL', '颜色': '白 / 浅灰 / 浅蓝', '工艺': '无缝压胶', '产地': '中国广东', '起订量': '300件起' }
+      },
+      '卫衣-7463': {
+        name: '卫衣-7463',
+        category: '卫衣',
+        desc: '时尚设计，舒适保暖，百搭单品。宽松版型，落肩设计，街头潮流风格。',
+        specs: { '面料': '80%棉 + 20%聚酯纤维', '克重': '320g/m²', '尺码': 'S / M / L / XL / XXL', '颜色': '黑 / 灰 / 藏青 / 卡其', '工艺': '抓绒内里', '产地': '中国广东', '起订量': '300件起' }
+      },
+      'T恤-8271': {
+        name: 'T恤-8271',
+        category: 'T恤',
+        desc: '专业设计，高性能面料，舒适耐穿。运动休闲两用，吸湿排汗性能优异。',
+        specs: { '面料': '速干功能性面料', '克重': '180g/m²', '尺码': 'S / M / L / XL / XXL', '颜色': '白 / 黑 / 军绿 / 深蓝', '工艺': '四针六线', '产地': '中国广东', '起订量': '500件起' }
+      },
+      '冲锋裤-4267': {
+        name: '冲锋裤-4267',
+        category: '冲锋裤',
+        desc: '户外速干面料，防风防水，显瘦显高。多口袋工装设计，实用与时尚兼具。',
+        specs: { '面料': '尼龙四面弹 + DWR防水', '克重': '220g/m²', '尺码': '28 / 30 / 32 / 34 / 36', '颜色': '军绿 / 卡其 / 黑 / 灰', '工艺': 'YKK拉链', '产地': '中国广东', '起订量': '300件起' }
+      },
+      'T恤-5831': {
+        name: 'T恤-5831',
+        category: 'T恤',
+        desc: '潮流印花设计，纯棉面料，个性百搭。原创图案，不易褪色，彰显个性。',
+        specs: { '面料': '100% 精梳棉', '克重': '210g/m²', '尺码': 'S / M / L / XL / XXL', '颜色': '白 / 黑', '工艺': '数码直喷印花', '产地': '中国广东', '起订量': '500件起' }
+      },
+      '防晒服-9104': {
+        name: '防晒服-9104',
+        category: '防晒服',
+        desc: 'UPF150+连帽防晒衣，隐藏面巾设计，速干透气。轻量化设计，便携收纳。',
+        specs: { '面料': '超轻尼龙', 'UPF指数': '150+', '尺码': 'S / M / L / XL / XXL', '颜色': '白 / 浅灰 / 粉 / 蓝', '工艺': '激光打孔透气', '产地': '中国广东', '起订量': '300件起' }
+      },
+      '卫衣-6752': {
+        name: '卫衣-6752',
+        category: '卫衣',
+        desc: '经典爱心Logo，日系潮牌风格，纯棉舒适。重磅面料，挺括有型。',
+        specs: { '面料': '100% 精梳棉', '克重': '380g/m²', '尺码': 'S / M / L / XL / XXL', '颜色': '黑 / 白 / 灰', '工艺': '丝网印花', '产地': '中国广东', '起订量': '300件起' }
+      },
+      'T恤-2093': {
+        name: 'T恤-2093',
+        category: 'T恤',
+        desc: '红心大眼Logo T恤，潮牌经典款。日本制造品质，细节考究。',
+        specs: { '面料': '100% 精梳棉', '克重': '220g/m²', '尺码': 'S / M / L / XL / XXL', '颜色': '白 / 黑 / 红', '工艺': '刺绣 + 印花', '产地': '中国广东', '起订量': '500件起' }
+      },
+      '卫衣-3518': {
+        name: '卫衣-3518',
+        category: '卫衣',
+        desc: '灰色连帽卫衣，宽松版型，柔软舒适。简约纯色设计，百搭不挑人。',
+        specs: { '面料': '85%棉 + 15%聚酯纤维', '克重': '300g/m²', '尺码': 'S / M / L / XL / XXL', '颜色': '灰 / 黑 / 藏青', '工艺': '抓绒内里', '产地': '中国广东', '起订量': '300件起' }
+      },
+      '卫衣-7640': {
+        name: '卫衣-7640',
+        category: '卫衣',
+        desc: '黑白条纹连帽外套，拉链开衫，潮流休闲。撞色设计，层次感强。',
+        specs: { '面料': '棉涤混纺', '克重': '280g/m²', '尺码': 'S / M / L / XL / XXL', '颜色': '黑白条纹', '工艺': '对条对格', '产地': '中国广东', '起订量': '300件起' }
+      }
+    };
+
+    // ===== 获取URL参数 =====
+    function getParam(name) {
+      var url = new URL(window.location.href);
+      return url.searchParams.get(name);
+    }
+
+    // ===== 扫描商品图片 =====
+    function scanProductImages(sku) {
+      var images = [];
+      var skuDir = sku;
+      var basePath = '/images/products/' + encodeURIComponent(skuDir) + '/';
+      // 尝试常见图片格式和命名
+      var tryFiles = [];
+      // 先尝试通过HEAD请求探测实际存在的文件
+      return images;
+    }
+
+    // ===== 渲染页面 =====
+    function renderDetail() {
+      var sku = getParam('sku');
+      if (!sku || !PRODUCTS[sku]) {
+        document.getElementById('detail-info').innerHTML =
+          '<div style="text-align:center;padding:60px 0;">' +
+          '<h2 style="color:var(--text-white);margin-bottom:16px;">商品未找到</h2>' +
+          '<p style="color:var(--text-muted);margin-bottom:24px;">该商品不存在或已下架</p>' +
+          '<a href="products.html" class="btn btn-primary">返回产品列表</a>' +
+          '</div>';
+        document.getElementById('detail-images').style.display = 'none';
+        return;
+      }
+
+      var product = PRODUCTS[sku];
+      document.title = product.name + ' - 商品详情 - Limi刻玉';
+      document.getElementById('breadcrumb-name').textContent = product.name;
+
+      // 构建图片路径（基于实际文件名模式）
+      var imgBase = '/images/products/' + encodeURIComponent(sku) + '/';
+
+      // 渲染图片区域 - 大图列表纵向滚动
+      var imagesHtml = '<div class="detail-image-list" id="image-list"></div>';
+      document.getElementById('detail-images').innerHTML = imagesHtml;
+
+      // 动态加载图片
+      loadProductImages(sku, imgBase);
+
+      // 渲染信息面板
+      var specsHtml = '';
+      for (var key in product.specs) {
+        specsHtml += '<div class="spec-row"><span class="spec-label">' + key + '</span><span class="spec-value">' + product.specs[key] + '</span></div>';
+      }
+
+      document.getElementById('detail-info').innerHTML =
+        '<span class="sku-tag">' + product.category + '</span>' +
+        '<h1>' + product.name + '</h1>' +
+        '<p class="detail-desc">' + product.desc + '</p>' +
+        '<div class="specs-panel">' +
+        '<h3><i class="fas fa-list-ul" style="margin-right:8px;"></i>规格参数</h3>' +
+        specsHtml +
+        '</div>' +
+        '<div class="detail-actions">' +
+        '<a href="index.html#contact" class="btn btn-primary"><i class="fas fa-envelope" style="margin-right:8px;"></i>咨询报价</a>' +
+        '<a href="products.html" class="btn btn-outline">继续浏览</a>' +
+        '<p class="contact-hint"><i class="fas fa-phone"></i> 也可直接致电 +86 13725241914</p>' +
+        '</div>';
+    }
+
+    // ===== 动态加载商品图片 =====
+    function loadProductImages(sku, basePath) {
+      var listEl = document.getElementById('image-list');
+      if (!listEl) return;
+
+      // 通过扫描目录获取图片列表（使用预定义映射）
+      var imageMap = {
+        'T恤-2093': ['O1CN010V9933266oJLeuoEz_!!2219521277613-0-cib.jpg', 'O1CN01ucAGHt266oJLTCqgi_!!2219521277613-0-cib.jpg'],
+        'T恤-3847': ['O1CN01AVCaoX1jlogF2iGUO_!!2217488014589.jpg', 'O1CN01Qyvr4k1jlogEVcDLW_!!2217488014589.jpg', 'O1CN01UIRwNu1jlogEkR4aD_!!2217488014589.jpg', 'O1CN01hPErOG1jlogGAksYp_!!2217488014589.jpg', 'O1CN01lqYCwC1jlogEkSHQk_!!2217488014589.jpg'],
+        'T恤-5831': ['O1CN01JOq7il1jlogNmOpAZ_!!2217488014589.jpg_320x320q80_.webp', 'O1CN01UUkIwM1jlogNU6BFF_!!2217488014589.jpg_320x320q80_.webp', 'O1CN01VpYQgi1jlogOtIHuX_!!2217488014589.jpg_320x320q80_.webp', 'O1CN01X3KhjS1jlogNCmZ53_!!2217488014589.jpg_320x320q80_.webp'],
+        'T恤-6752': ['O1CN01W3OqgM1UR0RJRkLRk_!!2220500872513-0-cib.jpg', 'O1CN01rE5oAU1iE5t84cW1P_!!4611686018427382252-0-rate.avif'],
+        'T恤-8271': ['O1CN015roviu1jlogLNZ2t9_!!2217488014589.jpg_q50.jpg_.webp', 'O1CN01r3h11Z1jlogJzdHQK_!!2217488014589.jpg_q50.jpg_.webp', 'O1CN01sAKvkV1jlogJiqhAJ_!!2217488014589.jpg_q50.jpg_.webp', 'O1CN01zNt37t1jlogK5Impj_!!2217488014589.jpg_q50.jpg_.webp'],
+        '冲锋裤-4267': ['O1CN01GQVbF11jlogRG6iO3~crop,0,99,1810,1810~_!!2217488014589.png_q50.jpg_.webp', 'O1CN01idFcSe1jlogNm7ZSm~crop,0,73,790,790~_!!2217488014589.jpg_q50.jpg_.webp'],
+        '卫衣-3518': ['O1CN013IZVJJ2BNp3sPq54F_!!3320728327-0-cib.jpg', 'O1CN0152gje52BNp3tRldw4_!!3320728327-0-cib.jpg', 'O1CN01UOXzTZ2BNp3raWdRZ_!!3320728327-0-cib.jpg'],
+        '卫衣-7463': ['O1CN01FGlNy91jlogDmYlRQ_!!2217488014589.jpg', 'O1CN01WbZh2t1jlogDcPyND_!!2217488014589.jpg'],
+        '防晒服-2915': ['微信图片_20260410132156_37_10.jpg', '微信图片_20260410132157_38_10 - 副本 - 副本 - 副本.jpg', '微信图片_20260410132158_39_10.jpg', '微信图片_20260410132159_40_10 - 副本 - 副本.jpg'],
+        '防晒服-9104': ['O1CN01SHoaNy1jlogYygbZw_!!2217488014589.jpg_320x320q80_.webp', 'O1CN01lheweM1jlogZCrdXa_!!2217488014589.jpg_320x320q80_.webp', 'O1CN01pu0QF11jlogZolz3e_!!2217488014589.jpg_320x320q80_.webp', 'O1CN01z55clV1jlogZNGGnG_!!2217488014589.jpg_320x320q80_.webp', 'O1CN01zpWwNa1jlogZoobag_!!2217488014589.jpg_320x320q80_.webp']
+      };
+
+      var files = imageMap[sku] || [];
+      if (files.length === 0) {
+        listEl.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:40px;">暂无详情图片</p>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < files.length; i++) {
+        var src = basePath + encodeURIComponent(files[i]);
+        html += '<div class="detail-img-item">' +
+          '<img src="' + src + '" alt="' + sku + ' 详情图 ' + (i+1) + '" loading="lazy" onclick="openLightbox(this.src)">' +
+          '</div>';
+      }
+      listEl.innerHTML = html;
+    }
+
+    // ===== 灯箱功能 =====
+    window.openLightbox = function(src) {
+      var box = document.getElementById('lightbox');
+      var img = document.getElementById('lightbox-img');
+      img.src = src;
+      box.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    };
+
+    document.getElementById('lightbox-close').addEventListener('click', function() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = '';
+    });
+
+    document.getElementById('lightbox').addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.getElementById('lightbox').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+
+    // ===== 初始化 =====
+    renderDetail();
+  })();
+  </script>
+</body>
+</html>

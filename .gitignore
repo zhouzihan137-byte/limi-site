@@ -1,0 +1,29 @@
+# 依赖目录
+node_modules/
+
+# IDE 与编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 项目本地配置（不进入版本库）
+.coze/
+.workbuddy-ai/
+.workbuddy/
+
+# 临时与构建产物
+*.log
+*.tmp
+.cache/
+.env
+.env.local
+
+# 调试文件
+*.map
